@@ -1,0 +1,80 @@
+from typing import List
+
+class Solution:
+    def countBlackBlocks(self, m: int, n: int, coordinates: List[List[int]]) -> List[int]:
+        # This dictionary will store the top-left corner of a block as a key
+        # and the number of black cells in it as the value.
+        counter = {}
+        res = [0] * 5
+
+        print(f"Starting with an empty counter: {counter}")
+        print("-" * 30)
+
+        # 1. Loop through each black cell provided in the input
+        for cord in coordinates:
+            r, c = cord
+            print(f"\nProcessing black cell at ({r}, {c})...")
+
+            # 2. For this single black cell, find all 4 potential 2x2 blocks it could be a part of.
+            # We do this by calculating their top-left corners.
+            all_pos = [
+                (r, c),       # Case: The black cell is the top-left of a block
+                (r, c - 1),   # Case: The black cell is the top-right of a block
+                (r - 1, c),   # Case: The black cell is the bottom-left of a block
+                (r - 1, c - 1)  # Case: The black cell is the bottom-right of a block
+            ]
+            
+            # 3. Check each of these 4 potential top-left corners
+            for pos in all_pos:
+                new_r, new_c = pos
+                print(f"  -> Checking potential top-left corner: ({new_r}, {new_c})")
+
+                # 4. Check if a 2x2 block starting here would fit on the grid
+                if 0 <= new_r < m - 1 and 0 <= new_c < n - 1:
+                    # If it's valid, use its coordinate as a key in our dictionary
+                    new_cord = f'{new_r},{new_c}'
+                    
+                    # Add 1 to the count for this block.
+                    # .get(key, 0) safely gets the current count, or 0 if it's the first time we see this block.
+                    counter[new_cord] = counter.get(new_cord, 0) + 1
+                    print(f"    ✅ It's a valid corner! Counter for '{new_cord}' is now {counter[new_cord]}.")
+                else:
+                    print(f"    ❌ Invalid corner, it's off the grid.")
+
+        print("-" * 30)
+        print(f"\nFinal state of the counter dictionary: {counter}")
+        
+        # 5. Tally the final counts from the dictionary into our result array
+        for v in counter.values():
+            # The value 'v' is the number of black cells (1, 2, 3, or 4).
+            # We use it as an index to increment the count in our result array.
+            if 0 < v < 5: # Safety check
+              res[v] += 1
+
+        print(f"Result array after tallying blocks with 1-4 black cells: {res}")
+        
+        # 6. Calculate the number of blocks with zero black cells
+        total_possible_blocks = (m - 1) * (n - 1)
+        blocks_with_black_cells = len(counter)
+        
+        res[0] = total_possible_blocks - blocks_with_black_cells
+        
+        print(f"Total possible 2x2 blocks in a {m}x{n} grid: {total_possible_blocks}")
+        print(f"Number of blocks found with at least one black cell: {blocks_with_black_cells}")
+        print(f"Calculated blocks with zero black cells (res[0]): {res[0]}")
+        print("-" * 30)
+        
+        print(f"\n---> Final Answer: {res}")
+        return res
+    
+# --- Test Case ---
+# Create an instance of the solution class
+solver = Solution()
+
+# Define the inputs for the test
+m = 4
+n = 4
+coordinates = [[0, 1], [1, 1], [1, 2]]
+
+# Call the function and run the test
+solver.countBlackBlocks(m, n, coordinates)
